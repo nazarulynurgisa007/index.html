@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NoNet Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #e8ecf1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: #fff;
+            border-radius: 40px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.25), 0 0 0 12px #1a1a1a;
+            overflow: hidden;
+            position: relative;
+        }
+        .notch {
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 160px; height: 34px;
+            background: #1a1a1a;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 1000;
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 25px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .status-icons { display: flex; gap: 5px; align-items: center; }
+        .screen {
+            display: none;
+            height: calc(100% - 44px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-top: 10px;
+        }
+        .screen.active { display: block; }
+        .screen::-webkit-scrollbar { width: 0; }
+
+        /* SPLASH */
+        .splash-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+        }
+        .splash-logo {
+            width: 120px; height: 120px;
+            background: #e85d04;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .wifi-icon {
+            width: 70px; height: 70px;
+            position: relative;
+        }
+        .wifi-arc {
+            position: absolute;
+            border: 6px solid white;
+            border-bottom: none;
+            border-radius: 50% 50% 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .wifi-arc1 { width: 70px; height: 35px; top: 0; }
+        .wifi-arc2 { width: 50px; height: 25px; top: 12px; }
+        .wifi-arc3 { width: 30px; height: 15px; top: 24px; }
+        .wifi-dot {
+            width: 10px; height: 10px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+        }
+        .splash-title {
+            font-size: 42px;
+            font-weight: 800;
+            color: #e85d04;
+            margin-bottom: 5px;
+        }
+        .splash-subtitle {
+            font-size: 42px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 15px;
+        }
+        .splash-desc {
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 50px;
+        }
+        .btn-get-started {
+            width: 100%;
+            padding: 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-get-started:hover { background: #1d4ed8; }
+
+        /* LOGIN */
+        .login-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px 20px;
+            position: relative;
+        }
+        .back-btn {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            color: #1a1a2e;
+        }
+        .login-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .login-form { padding: 0 25px; }
+        .input-group { margin-bottom: 18px; }
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #d1d5db;
+            border-radius: 12px;
+            padding: 14px 16px;
+            gap: 12px;
+        }
+        .input-wrapper:focus-within { border-color: #2563eb; }
+        .input-icon {
+            width: 22px; height: 22px;
+            color: #9ca3af;
+            flex-shrink: 0;
+        }
+        .input-wrapper input {
+            border: none; outline: none;
+            font-size: 16px;
+            color: #1a1a2e;
+            width: 100%;
+            font-family: inherit;
+        }
+        .input-wrapper input::placeholder { color: #9ca3af; }
+        .eye-icon {
+            width: 22px; height: 22px;
+            color: #9ca3af;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .role-section { margin-top: 25px; }
+        .role-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 15px;
+        }
+        .role-cards { display: flex; gap: 15px; }
+        .role-card-select {
+            flex: 1;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            background: white;
+        }
+        .role-card-select.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        .role-avatar-img {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            object-fit: cover;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .role-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .role-card-select.active .role-name { color: #2563eb; }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 15px;
+            color: #4b5563;
+        }
+        .remember-me input {
+            width: 20px; height: 20px;
+            accent-color: #2563eb;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+        .btn-local {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            color: #374151;
+            border: 1.5px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* ADMIN DASHBOARD */
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px 15px;
+        }
+        .menu-btn {
+            width: 40px; height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .menu-btn span {
+            display: block;
+            width: 24px; height: 2.5px;
+            background: #1a1a2e;
+            border-radius: 2px;
+        }
+        .dash-title { text-align: center; }
+        .dash-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .dash-title p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        .notif-btn {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .notif-badge {
+            position: absolute;
+            top: 5px; right: 5px;
+            width: 8px; height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        .section-label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+            padding: 0 20px;
+            margin-bottom: 15px;
+        }
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px;
+            margin-bottom: 25px;
+        }
+        .quick-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .quick-card:hover { background: #eff6ff; border-color: #2563eb; }
+        .quick-icon {
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 24px;
+        }
+        .quick-icon.blue { background: #dbeafe; }
+        .quick-icon.green { background: #dcfce7; }
+        .quick-icon.orange { background: #ffedd5; }
+        .quick-icon.purple { background: #f3e8ff; }
+        .quick-card p {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .system-status {
+            background: #f8fafc;
+            border-radius: 20px;
+            margin: 0 20px;
+            padding: 20px;
+        }
+        .status-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 15px;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .status-row:last-child { border-bottom: none; }
+        .status-label { font-size: 14px; color: #6b7280; }
+        .status-value { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+
+        /* MAIN MENU */
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px 20px;
+        }
+        .menu-list { padding: 0 20px; }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+        }
+        .menu-item-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .menu-item-icon.blue { background: #dbeafe; }
+        .menu-item-icon.green { background: #dcfce7; }
+        .menu-item-icon.orange { background: #ffedd5; }
+        .menu-item-icon.purple { background: #f3e8ff; }
+        .menu-item-icon.red { background: #fee2e2; }
+        .menu-item-icon.teal { background: #ccfbf1; }
+        .menu-item-icon.gray { background: #f1f5f9; }
+        .menu-item-text {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .menu-item-arrow { color: #9ca3af; font-size: 20px; }
+
+        /* ADMIN MENU WITH STATS */
+        .welcome-banner {
+            background: #dbeafe;
+            border-radius: 16px;
+            margin: 0 20px 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .welcome-text h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 4px;
+        }
+        .welcome-text p {
+            font-size: 13px;
+            color: #3b82f6;
+        }
+        .welcome-avatar {
+            width: 50px; height: 50px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .stat-header span { font-size: 12px; color: #6b7280; }
+        .stat-header .stat-icon {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.green { background: #dcfce7; }
+        .stat-icon.orange { background: #ffedd5; }
+        .stat-icon.purple { background: #f3e8ff; }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+        .quick-actions { padding: 0 20px; margin-bottom: 20px; }
+        .quick-actions-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .action-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 15px 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .action-btn:hover { background: #f8fafc; border-color: #2563eb; }
+        .action-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 20px;
+        }
+        .action-btn span {
+            font-size: 11px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* STUDENT DASHBOARD */
+        .student-header { padding: 0 20px 15px; }
+        .student-greeting {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .student-avatar {
+            width: 50px; height: 50px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        .student-greeting-text h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .student-greeting-text p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .go-offline-btn {
+            padding: 6px 14px;
+            background: #fef3c7;
+            color: #92400e;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .student-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .student-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .student-card-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 24px;
+        }
+        .student-card p {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .progress-ring {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .ring-container {
+            position: relative;
+            width: 80px; height: 80px;
+        }
+        .ring-svg { transform: rotate(-90deg); }
+        .ring-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 8;
+        }
+        .ring-progress {
+            fill: none;
+            stroke: #e85d04;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 220;
+            stroke-dashoffset: 88;
+        }
+        .ring-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+        .progress-details { flex: 1; }
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .progress-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+        .progress-dot.blue { background: #3b82f6; }
+        .progress-dot.orange { background: #f97316; }
+        .progress-dot.green { background: #22c55e; }
+
+        /* LECTURES */
+        .lecture-filters {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+        .filter-chip {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .filter-chip.active {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+        .lecture-list { padding: 0 20px; }
+        .lecture-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .lecture-thumb {
+            width: 100%; height: 140px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .lecture-play {
+            width: 50px; height: 50px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .lecture-info { padding: 15px; }
+        .lecture-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+        .lecture-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .lecture-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .lecture-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .lecture-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .lecture-btn.primary {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        /* QUIZZES */
+        .quiz-list { padding: 0 20px; }
+        .quiz-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        .quiz-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .quiz-info { flex: 1; }
+        .quiz-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+        }
+        .quiz-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .quiz-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .quiz-badges { display: flex; gap: 6px; }
+        .quiz-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-yellow { background: #fef3c7; color: #92400e; }
+
+        /* QUIZ SCREEN */
+        .quiz-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px 20px;
+        }
+        .quiz-progress-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+        .quiz-timer {
+            padding: 6px 14px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .quiz-question-box {
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .question-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a2e;
+            line-height: 1.5;
+        }
+        .options-list { padding: 0 20px; }
+        .option-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: #374151;
+            cursor: pointer;
+        }
+        .option-item:hover { border-color: #2563eb; background: #eff6ff; }
+        .option-item.selected { border-color: #2563eb; background: #eff6ff; color: #2563eb; font-weight: 600; }
+        .quiz-nav {
+            display: flex;
+            gap: 12px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+        .quiz-nav-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        .quiz-nav-btn.prev {
+            background: white;
+            border: 2px solid #e2e8f0;
+            color: #374151;
+        }
+        .quiz-nav-btn.next {
+            background: #d4a574;
+            color: white;
+        }
+
+        /* PROFILE */
+        .profile-header {
+            padding: 0 20px 20px;
+            text-align: center;
+        }
+        .profile-avatar-large {
+            width: 80px; height: 80px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            margin: 0 auto 12px;
+        }
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .profile-role {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        .profile-stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .profile-stat-box {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+        .profile-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+        .profile-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        .chart-container {
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+        .chart-box {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 8px;
+        }
+        .chart-bar {
+            width: 30px;
+            background: #d4a574;
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* TEACHER DASHBOARD */
+        .teacher-welcome {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 20px 20px;
+        }
+        .teacher-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .teacher-stat {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .teacher-stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 24px;
+        }
+        .teacher-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+        .teacher-stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        .recent-activity { padding: 0 20px; }
+        .activity-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .activity-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .activity-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .activity-info p {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+        .btn-create {
+            width: calc(100% - 40px);
+            margin: 20px;
+            padding: 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* MANAGE LECTURES */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            margin-bottom: 15px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+        }
+        .lecture-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px;
+            margin-bottom: 15px;
+        }
+        .lecture-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: #f1f5f9;
+            color: #6b7280;
+        }
+        .lecture-tab.active {
+            background: #1a1a2e;
+            color: white;
+        }
+        .lecture-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .lecture-item-icon {
+            width: 44px; height: 44px;
+            background: #dbeafe;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .lecture-item-info { flex: 1; }
+        .lecture-item-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .lecture-item-sub {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+        .lecture-item-more { color: #9ca3af; font-size: 20px; cursor: pointer; }
+
+        /* UPLOAD */
+        .upload-area {
+            margin: 0 20px 20px;
+            padding: 40px 20px;
+            border: 2px dashed #d1d5db;
+            border-radius: 16px;
+            text-align: center;
+            background: #f9fafb;
+        }
+        .upload-icon {
+            width: 60px; height: 60px;
+            background: #dbeafe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 28px;
+        }
+        .upload-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .upload-hint {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        .file-list { padding: 0 20px; }
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .file-icon {
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .file-icon.pdf { background: #fee2e2; }
+        .file-icon.doc { background: #dbeafe; }
+        .file-icon.video { background: #f3e8ff; }
+        .file-icon.sheet { background: #dcfce7; }
+        .file-icon.ppt { background: #ffedd5; }
+        .file-info { flex: 1; }
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .file-size {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
+        /* ASSIGNMENTS */
+        .assignment-tabs {
+            display: flex;
+            gap: 0;
+            margin: 0 20px 15px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .assignment-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+        }
+        .assignment-tab.active {
+            background: #1a1a2e;
+            color: white;
+        }
+        .assignment-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin: 0 20px 12px;
+        }
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .assignment-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .assignment-more { color: #9ca3af; cursor: pointer; }
+        .assignment-meta {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        .assignment-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-submitted { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-overdue { background: #fee2e2; color: #991b1b; }
+
+        /* GRADES */
+        .grade-tabs {
+            display: flex;
+            gap: 0;
+            padding: 0 20px;
+            margin-bottom: 15px;
+        }
+        .grade-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+        }
+        .grade-tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        .student-grade-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .student-grade-avatar {
+            width: 44px; height: 44px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .student-grade-info { flex: 1; }
+        .student-grade-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .student-grade-sub {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+        .student-grade-score {
+            font-size: 18px;
+            font-weight: 700;
+            color: #22c55e;
+        }
+        .student-grade-arrow { color: #9ca3af; }
+
+        /* PROGRESS */
+        .progress-filter { padding: 0 20px; margin-bottom: 15px; }
+        .progress-filter select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+            outline: none;
+        }
+        .progress-chart-box {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 0 20px 20px;
+        }
+        .progress-chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .progress-chart-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .progress-chart-badge {
+            padding: 4px 10px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .line-chart {
+            height: 120px;
+            position: relative;
+        }
+        .line-chart svg { width: 100%; height: 100%; }
+        .top-students { padding: 0 20px; }
+        .top-students-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+        .top-student-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .top-student-rank {
+            width: 28px; height: 28px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+        .top-student-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .top-student-score {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        /* COMMUNICATION */
+        .comm-input-area { padding: 0 20px; margin-bottom: 15px; }
+        .comm-input-box {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .comm-textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            min-height: 44px;
+        }
+        .comm-send-btn {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .messages-list { padding: 0 20px; }
+        .message-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .message-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .message-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .message-info p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+        .message-date {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ATTENDANCE */
+        .attendance-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px 20px;
+        }
+        .attendance-date-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .attendance-date {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .attendance-summary {
+            display: flex;
+            gap: 15px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .attendance-stat {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .attendance-stat.present { background: #dcfce7; }
+        .attendance-stat.absent { background: #fee2e2; }
+        .attendance-stat.total { background: #dbeafe; }
+        .attendance-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        .attendance-stat-value { font-size: 28px; font-weight: 800; }
+        .attendance-stat.present .attendance-stat-value { color: #166534; }
+        .attendance-stat.absent .attendance-stat-value { color: #991b1b; }
+        .attendance-stat.total .attendance-stat-value { color: #1e40af; }
+        .attendance-list { padding: 0 20px; }
+        .attendance-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .attendance-avatar {
+            width: 40px; height: 40px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .attendance-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .attendance-check {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .attendance-check.present { background: #dcfce7; color: #166534; }
+        .attendance-check.absent { background: #fee2e2; color: #991b1b; }
+        .btn-save-attendance {
+            width: calc(100% - 40px);
+            margin: 20px;
+            padding: 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* SYNC */
+        .sync-status-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 0 20px 20px;
+        }
+        .sync-status-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .sync-wifi-icon {
+            width: 50px; height: 50px;
+            background: #dbeafe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .sync-status-text h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #166534;
+        }
+        .sync-status-text p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        .sync-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .sync-item-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .sync-item-info p {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+        .sync-item-status {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .sync-item-status.ok { background: #dcfce7; color: #166534; }
+        .sync-actions {
+            display: flex;
+            gap: 10px;
+            padding: 0 20px;
+        }
+        .sync-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        .sync-btn.primary { background: #2563eb; color: white; }
+        .sync-btn.secondary {
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            color: #374151;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 70px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        .nav-item.active { color: #2563eb; }
+        .nav-item span:first-child { font-size: 22px; }
+        .nav-item span:last-child { font-size: 11px; font-weight: 500; }
+        .nav-item.active span:last-child { font-weight: 700; }
+
+        /* SCREEN NAV PILLS */
+        .screen-nav {
+            position: fixed;
+            top: 20px; left: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .screen-pill {
+            padding: 10px 16px;
+            background: #1a1a2e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0.7;
+            white-space: nowrap;
+        }
+        .screen-pill:hover { opacity: 1; }
+        .screen-pill.active { opacity: 1; background: #2563eb; }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Screen Navigation Pills -->
+    <div class="screen-nav">
+        <button class="screen-pill active" onclick="showScreen('splash')">🏠 Splash</button>
+        <button class="screen-pill" onclick="showScreen('login')">🔐 Login</button>
+        <button class="screen-pill" onclick="showScreen('adminDash')">📊 Admin</button>
+        <button class="screen-pill" onclick="showScreen('mainMenu')">📋 Menu</button>
+        <button class="screen-pill" onclick="showScreen('adminMenu')">⚙️ Admin Menu</button>
+        <button class="screen-pill" onclick="showScreen('studentDash')">🎓 Student</button>
+        <button class="screen-pill" onclick="showScreen('lectures')">📚 Lectures</button>
+        <button class="screen-pill" onclick="showScreen('quizzes')">📝 Quizzes</button>
+        <button class="screen-pill" onclick="showScreen('quizScreen')">❓ Quiz</button>
+        <button class="screen-pill" onclick="showScreen('profile')">👤 Profile</button>
+        <button class="screen-pill" onclick="showScreen('teacherDash')">👨‍🏫 Teacher</button>
+        <button class="screen-pill" onclick="showScreen('manageLectures')">📁 Lectures</button>
+        <button class="screen-pill" onclick="showScreen('upload')">⬆️ Upload</button>
+        <button class="screen-pill" onclick="showScreen('assignments')">📋 Assignments</button>
+        <button class="screen-pill" onclick="showScreen('grades')">📊 Grades</button>
+        <button class="screen-pill" onclick="showScreen('progress')">📈 Progress</button>
+        <button class="screen-pill" onclick="showScreen('communication')">💬 Messages</button>
+        <button class="screen-pill" onclick="showScreen('attendance')">📍 Attendance</button>
+        <button class="screen-pill" onclick="showScreen('sync')">🔄 Sync</button>
+    </div>
+
+    <!-- Phone Frame -->
+    <div class="phone-frame">
+        <div class="notch"></div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: SPLASH -->
+        <div class="screen active" id="splash">
+            <div class="splash-screen">
+                <div class="splash-logo">
+                    <div class="wifi-icon">
+                        <div class="wifi-arc wifi-arc1"></div>
+                        <div class="wifi-arc wifi-arc2"></div>
+                        <div class="wifi-arc wifi-arc3"></div>
+                        <div class="wifi-dot"></div>
+                    </div>
+                </div>
+                <div class="splash-title">NoNet</div>
+                <div class="splash-subtitle">Platform</div>
+                <div class="splash-desc">Offline Learning System</div>
+                <button class="btn-get-started" onclick="showScreen('login')">Get Started</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: LOGIN -->
+        <div class="screen" id="login">
+            <div class="login-header">
+                <div class="back-btn" onclick="showScreen('splash')">←</div>
+                <div class="login-title">Login</div>
+            </div>
+            <div class="login-form">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <input type="text" placeholder="Username">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <input type="password" placeholder="Password">
+                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="role-section">
+                    <div class="role-label">Select Role</div>
+                    <div class="role-cards">
+                        <div class="role-card-select active" onclick="selectRole(this)">
+                            <div class="role-avatar-img">👩‍🏫</div>
+                            <div class="role-name">Teacher</div>
+                        </div>
+                        <div class="role-card-select" onclick="selectRole(this)">
+                            <div class="role-avatar-img">👨‍🎓</div>
+                            <div class="role-name">Student</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="remember-me">
+                    <input type="checkbox" id="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <button class="btn-login" onclick="showScreen('adminDash')">Login</button>
+                <div class="divider">or</div>
+                <button class="btn-local">Login with Local Account</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: ADMIN DASHBOARD -->
+        <div class="screen" id="adminDash">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('mainMenu')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Dashboard</h2>
+                    <p>Welcome, Admin!</p>
+                </div>
+                <div class="notif-btn">
+                    <span>🔔</span>
+                    <div class="notif-badge"></div>
+                </div>
+            </div>
+            <div class="section-label">Quick Access</div>
+            <div class="quick-access-grid">
+                <div class="quick-card" onclick="showScreen('mainMenu')">
+                    <div class="quick-icon blue">👥</div>
+                    <p>Manage Users</p>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-icon green">📊</div>
+                    <p>View Analytics</p>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-icon orange">⚙️</div>
+                    <p>System Settings</p>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-icon purple">📄</div>
+                    <p>Generate Reports</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <div class="status-title">System Status</div>
+                <div class="status-row">
+                    <span class="status-label">Total Users</span>
+                    <span class="status-value">250</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Active Users</span>
+                    <span class="status-value">180</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">System Uptime</span>
+                    <span class="status-value">99.8%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: MAIN MENU -->
+        <div class="screen" id="mainMenu">
+            <div class="menu-header">
+                <div class="menu-btn" onclick="showScreen('adminDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Main Menu</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔔</span>
+                </div>
+            </div>
+            <div class="menu-list">
+                <div class="menu-item" onclick="showScreen('adminDash')">
+                    <div class="menu-item-icon blue">👥</div>
+                    <div class="menu-item-text">Manage Users</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-icon green">📊</div>
+                    <div class="menu-item-text">View Analytics</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-icon orange">⚙️</div>
+                    <div class="menu-item-text">System Settings</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-icon purple">📄</div>
+                    <div class="menu-item-text">Generate Reports</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-icon red">📁</div>
+                    <div class="menu-item-text">Content Management</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-icon teal">💬</div>
+                    <div class="menu-item-text">Communication</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-icon gray">❓</div>
+                    <div class="menu-item-text">Help & Support</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+                <div class="menu-item" onclick="showScreen('splash')">
+                    <div class="menu-item-icon" style="background:#fee2e2;">🚪</div>
+                    <div class="menu-item-text">Logout</div>
+                    <div class="menu-item-arrow">›</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 5: ADMIN MAIN MENU (with stats) -->
+        <div class="screen" id="adminMenu">
+            <div class="menu-header">
+                <div class="menu-btn" onclick="showScreen('adminDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Main Menu</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔔</span>
+                </div>
+            </div>
+            <div class="welcome-banner">
+                <div class="welcome-avatar">👤</div>
+                <div class="welcome-text">
+                    <h3>Welcome back, Admin!</h3>
+                    <p>Choose an option from the menu to get started.</p>
+                </div>
+            </div>
+            <div class="section-label">System Overview</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span>Total Users</span>
+                        <div class="stat-icon blue">👥</div>
+                    </div>
+                    <div class="stat-value">250</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span>Active Users</span>
+                        <div class="stat-icon green">🟢</div>
+                    </div>
+                    <div class="stat-value">180</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span>Courses</span>
+                        <div class="stat-icon orange">🎓</div>
+                    </div>
+                    <div class="stat-value">45</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span>Reports</span>
+                        <div class="stat-icon purple">📄</div>
+                    </div>
+                    <div class="stat-value">12</div>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <div class="quick-actions-title">Quick Actions</div>
+                <div class="actions-grid">
+                    <div class="action-btn">
+                        <div class="action-icon blue">➕</div>
+                        <span>Add New User</span>
+                    </div>
+                    <div class="action-btn">
+                        <div class="action-icon purple">📄</div>
+                        <span>Create Report</span>
+                    </div>
+                    <div class="action-btn">
+                        <div class="action-icon orange">⚙️</div>
+                        <span>System Settings</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 6: STUDENT DASHBOARD -->
+        <div class="screen" id="studentDash">
+            <div class="dash-header">
+                <div class="menu-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Dashboard</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔔</span>
+                    <div class="notif-badge"></div>
+                </div>
+            </div>
+            <div class="student-header">
+                <div class="student-greeting">
+                    <div class="student-avatar">👤</div>
+                    <div class="student-greeting-text">
+                        <h3>Personalized for you</h3>
+                        <p>Nomtra saulur.</p>
+                    </div>
+                    <button class="go-offline-btn">GO OFFLINE</button>
+                </div>
+            </div>
+            <div class="student-grid">
+                <div class="student-card" onclick="showScreen('lectures')">
+                    <div class="student-card-icon" style="background:#fef3c7;">📚</div>
+                    <p>LECTURES</p>
+                </div>
+                <div class="student-card" onclick="showScreen('quizzes')">
+                    <div class="student-card-icon" style="background:#f3e8ff;">📝</div>
+                    <p>QUIZZES</p>
+                </div>
+                <div class="student-card">
+                    <div class="student-card-icon" style="background:#dbeafe;">📈</div>
+                    <p>MY PROGRESS</p>
+                </div>
+                <div class="student-card">
+                    <div class="student-card-icon" style="background:#ffedd5;">📡</div>
+                    <p>OFFLINE HUB</p>
+                </div>
+            </div>
+            <div class="progress-ring">
+                <div class="ring-container">
+                    <svg class="ring-svg" width="80" height="80">
+                        <circle class="ring-bg" cx="40" cy="40" r="35"/>
+                        <circle class="ring-progress" cx="40" cy="40" r="35"/>
+                    </svg>
+                    <div class="ring-text">60%</div>
+                </div>
+                <div class="progress-details">
+                    <div class="progress-item">
+                        <div class="progress-dot blue"></div>
+                        <span>Lec. Watched (6/10)</span>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-dot orange"></div>
+                        <span>Docs Read (4/10)</span>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-dot green"></div>
+                        <span>Quizzes Taken (3/5)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 7: LECTURES LIST -->
+        <div class="screen" id="lectures">
+            <div class="login-header">
+                <div class="back-btn" onclick="showScreen('studentDash')">←</div>
+                <div class="login-title">Lectures List</div>
+            </div>
+            <div class="lecture-filters">
+                <div class="filter-chip active">All</div>
+                <div class="filter-chip">CS Basics</div>
+                <div class="filter-chip">Physics</div>
+                <div class="filter-chip">Decu</div>
+            </div>
+            <div class="lecture-list">
+                <div class="lecture-card">
+                    <div class="lecture-thumb">
+                        <div class="lecture-play">▶️</div>
+                    </div>
+                    <div class="lecture-info">
+                        <div class="lecture-title">Machine Learning (ML) Essentials</div>
+                        <div class="lecture-meta">
+                            <span class="lecture-badge badge-green">✓ Offline Ready</span>
+                            <span class="lecture-badge badge-blue">📖 Read</span>
+                        </div>
+                        <div class="lecture-actions">
+                            <button class="lecture-btn primary">▶️ WATCH VIDEO</button>
+                            <button class="lecture-btn">📖 READ DOCS</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="lecture-card">
+                    <div class="lecture-thumb" style="background:linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="lecture-play">▶️</div>
+                    </div>
+                    <div class="lecture-info">
+                        <div class="lecture-title">Machine Learning (ML) Essentials</div>
+                        <div class="lecture-meta">
+                            <span class="lecture-badge badge-green">✓ Offline Ready</span>
+                            <span class="lecture-badge badge-blue">📖 Read</span>
+                        </div>
+                        <div class="lecture-actions">
+                            <button class="lecture-btn primary">▶️ WATCH VIDEO</button>
+                            <button class="lecture-btn">📖 READ DOCS</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="lecture-card">
+                    <div class="lecture-thumb" style="background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="lecture-play">⬇️</div>
+                    </div>
+                    <div class="lecture-info">
+                        <div class="lecture-title">Advanced Network Theory</div>
+                        <div class="lecture-meta">
+                            <span class="lecture-badge badge-green">✓ Offline Ready</span>
+                        </div>
+                        <div class="lecture-actions">
+                            <button class="lecture-btn">⬇️ DOWNLOAD</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="lecture-card">
+                    <div class="lecture-thumb" style="background:linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <div class="lecture-play">📖</div>
+                    </div>
+                    <div class="lecture-info">
+                        <div class="lecture-title">Database Systems</div>
+                        <div class="lecture-meta">
+                            <span class="lecture-badge badge-green">✓ Offline Ready</span>
+                        </div>
+                        <div class="lecture-actions">
+                            <button class="lecture-btn">📖 READ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 8: QUIZZES LIST -->
+        <div class="screen" id="quizzes">
+            <div class="login-header">
+                <div class="back-btn" onclick="showScreen('studentDash')">←</div>
+                <div class="login-title">Professional Quizzes List</div>
+            </div>
+            <div class="quiz-list">
+                <div class="quiz-card" onclick="showScreen('quizScreen')">
+                    <div class="quiz-icon" style="background:#dbeafe;">🧠</div>
+                    <div class="quiz-info">
+                        <div class="quiz-title">AI & Ethics Challenge</div>
+                        <div class="quiz-meta">
+                            <div class="quiz-meta-item">❓ 10 Questions</div>
+                            <div class="quiz-meta-item">⏱️ 10 min</div>
+                        </div>
+                        <div class="quiz-meta">
+                            <div class="quiz-meta-item">⚡ Difficulty: ⭐⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="quiz-badges">
+                            <span class="quiz-badge badge-red">NOT STARTED</span>
+                            <span class="quiz-badge badge-green">SCORED (95%)</span>
+                            <span class="quiz-badge badge-yellow">FAILED (40%)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="quiz-card">
+                    <div class="quiz-icon" style="background:#fef3c7;">🧩</div>
+                    <div class="quiz-info">
+                        <div class="quiz-title">ML Algorithm Fundamentals</div>
+                        <div class="quiz-meta">
+                            <div class="quiz-meta-item">❓ 10 Questions</div>
+                            <div class="quiz-meta-item">⏱️ 10 min</div>
+                        </div>
+                        <div class="quiz-meta">
+                            <div class="quiz-meta-item">⚡ Difficulty: ⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="quiz-badges">
+                            <span class="quiz-badge badge-red">NOT STARTED</span>
+                            <span class="quiz-badge badge-green">SCORED (87%)</span>
+                            <span class="quiz-badge badge-yellow">FAILED (40%)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="quiz-card">
+                    <div class="quiz-icon" style="background:#f3e8ff;">🗄️</div>
+                    <div class="quiz-info">
+                        <div class="quiz-title">SQL Query Practice</div>
+                        <div class="quiz-meta">
+                            <div class="quiz-meta-item">❓ 10 Questions</div>
+                            <div class="quiz-meta-item">⏱️ 10 min</div>
+                        </div>
+                        <div class="quiz-meta">
+                            <div class="quiz-meta-item">⚡ Difficulty: ⭐⭐⭐</div>
+                        </div>
+                        <div class="quiz-badges">
+                            <span class="quiz-badge badge-red">NOT STARTED</span>
+                            <span class="quiz-badge badge-green">SCORED (55%)</span>
+                            <span class="quiz-badge badge-yellow">FAILED (40%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 9: QUIZ SCREEN -->
+        <div class="screen" id="quizScreen">
+            <div class="quiz-header-bar">
+                <div class="quiz-progress-text">Question 4</div>
+                <div class="quiz-timer">⏱️ 00:08:09</div>
+            </div>
+            <div class="quiz-question-box">
+                <div class="question-label">Question 1:</div>
+                <div class="question-text">What is the key advantage of a Decision Tree in ML?</div>
+            </div>
+            <div class="options-list">
+                <div class="option-item" onclick="selectOption(this)">Multiple choice</div>
+                <div class="option-item" onclick="selectOption(this)">Binary search2</div>
+                <div class="option-item selected" onclick="selectOption(this)">Multiple choice</div>
+                <div class="option-item" onclick="selectOption(this)">Binary choich?</div>
+            </div>
+            <div class="quiz-nav">
+                <button class="quiz-nav-btn prev">← PREVIOUS</button>
+                <button class="quiz-nav-btn next">NEXT →</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 10: PROFILE -->
+        <div class="screen" id="profile">
+            <div class="login-header">
+                <div class="back-btn" onclick="showScreen('studentDash')">←</div>
+                <div class="login-title">Profile & Progress</div>
+            </div>
+            <div class="profile-header">
+                <div class="profile-avatar-large">👤</div>
+                <div class="profile-name">Student</div>
+                <div class="profile-role">Nomtra name</div>
+                <div class="profile-role" style="font-size:12px;">Last Sync: 1 minute ago</div>
+            </div>
+            <div class="profile-stats-row">
+                <div class="profile-stat-box">
+                    <div class="profile-stat-value">10h</div>
+                    <div class="profile-stat-label">TOTAL STUDY HOURS</div>
+                </div>
+                <div class="profile-stat-box">
+                    <div class="profile-stat-value">50</div>
+                    <div class="profile-stat-label">BADGES EARNED</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">📊 Activity Overview</div>
+                <div class="chart-box">
+                    <div class="chart-bar" style="height:60%"></div>
+                    <div class="chart-bar" style="height:80%"></div>
+                    <div class="chart-bar" style="height:45%"></div>
+                    <div class="chart-bar" style="height:90%"></div>
+                    <div class="chart-bar" style="height:70%"></div>
+                    <div class="chart-bar" style="height:55%"></div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">📈 Performance Trend</div>
+                <div class="chart-box">
+                    <div class="chart-bar" style="height:40%"></div>
+                    <div class="chart-bar" style="height:55%"></div>
+                    <div class="chart-bar" style="height:35%"></div>
+                    <div class="chart-bar" style="height:70%"></div>
+                    <div class="chart-bar" style="height:50%"></div>
+                    <div class="chart-bar" style="height:85%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 11: TEACHER DASHBOARD -->
+        <div class="screen" id="teacherDash">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('mainMenu')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Dashboard</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔔</span>
+                </div>
+            </div>
+            <div class="teacher-welcome">
+                <div class="student-avatar">👨‍🏫</div>
+                <div class="student-greeting-text">
+                    <h3>Welcome, Teacher</h3>
+                </div>
+            </div>
+            <div class="teacher-stats">
+                <div class="teacher-stat">
+                    <div class="teacher-stat-icon" style="background:#dbeafe;">👨‍🎓</div>
+                    <div class="teacher-stat-value">30</div>
+                    <div class="teacher-stat-label">Students</div>
+                </div>
+                <div class="teacher-stat">
+                    <div class="teacher-stat-icon" style="background:#fef3c7;">📝</div>
+                    <div class="teacher-stat-value">8</div>
+                    <div class="teacher-stat-label">Assignments</div>
+                </div>
+                <div class="teacher-stat">
+                    <div class="teacher-stat-icon" style="background:#dcfce7;">📚</div>
+                    <div class="teacher-stat-value">12</div>
+                    <div class="teacher-stat-label">Lectures</div>
+                </div>
+                <div class="teacher-stat">
+                    <div class="teacher-stat-icon" style="background:#f3e8ff;">📊</div>
+                    <div class="teacher-stat-value">85%</div>
+                    <div class="teacher-stat-label">Class Avg.</div>
+                </div>
+            </div>
+            <div class="recent-activity">
+                <div class="activity-title">Recent Activity</div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background:#dbeafe;">📝</div>
+                    <div class="activity-info">
+                        <h4>New submission</h4>
+                        <p>Math HW1</p>
+                        <p style="font-size:11px;color:#9ca3af;">2m ago</p>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background:#dcfce7;">📚</div>
+                    <div class="activity-info">
+                        <h4>Lecture added</h4>
+                        <p>Physics Lesson 3</p>
+                        <p style="font-size:11px;color:#9ca3af;">1h ago</p>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background:#fef3c7;">⚠️</div>
+                    <div class="activity-info">
+                        <h4>Assignment due tomorrow</h4>
+                        <p>Quiz 2</p>
+                        <p style="font-size:11px;color:#9ca3af;">3h ago</p>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background:#f3e8ff;">💬</div>
+                    <div class="activity-info">
+                        <h4>New message from Ali</h4>
+                        <p>Question about homework</p>
+                        <p style="font-size:11px;color:#9ca3af;">5h ago</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-create" onclick="showScreen('manageLectures')">➕ Create Lecture</button>
+        </div>
+
+        <!-- SCREEN 12: MANAGE LECTURES -->
+        <div class="screen" id="manageLectures">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('teacherDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Manage Lectures</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔍</span>
+                </div>
+            </div>
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search lectures...">
+                <span style="font-size:20px;">🔍</span>
+            </div>
+            <div class="lecture-tabs">
+                <button class="lecture-tab active">All</button>
+                <button class="lecture-tab">Math</button>
+                <button class="lecture-tab">Physics</button>
+                <button class="lecture-tab">English</button>
+                <button class="lecture-tab">Other</button>
+            </div>
+            <div class="lecture-item">
+                <div class="lecture-item-icon">📄</div>
+                <div class="lecture-item-info">
+                    <div class="lecture-item-title">Math Lesson 1</div>
+                    <div class="lecture-item-sub">Algebra Basics • Apr 20, 2024</div>
+                </div>
+                <div class="lecture-item-more">⋮</div>
+            </div>
+            <div class="lecture-item">
+                <div class="lecture-item-icon">📄</div>
+                <div class="lecture-item-info">
+                    <div class="lecture-item-title">Physics Intro</div>
+                    <div class="lecture-item-sub">Motion and Forces • Apr 18, 2024</div>
+                </div>
+                <div class="lecture-item-more">⋮</div>
+            </div>
+            <div class="lecture-item">
+                <div class="lecture-item-icon">📄</div>
+                <div class="lecture-item-info">
+                    <div class="lecture-item-title">English Grammar</div>
+                    <div class="lecture-item-sub">Tenses • Apr 16, 2024</div>
+                </div>
+                <div class="lecture-item-more">⋮</div>
+            </div>
+            <div class="lecture-item">
+                <div class="lecture-item-icon">📄</div>
+                <div class="lecture-item-info">
+                    <div class="lecture-item-title">Math Lesson 2</div>
+                    <div class="lecture-item-sub">Quadratic Equations • Apr 10, 2024</div>
+                </div>
+                <div class="lecture-item-more">⋮</div>
+            </div>
+            <div class="lecture-item">
+                <div class="lecture-item-icon">📄</div>
+                <div class="lecture-item-info">
+                    <div class="lecture-item-title">Physics Lesson 2</div>
+                    <div class="lecture-item-sub">Energy • Apr 8, 2024</div>
+                </div>
+                <div class="lecture-item-more">⋮</div>
+            </div>
+            <button class="btn-create">➕ Add Lecture</button>
+        </div>
+
+        <!-- SCREEN 13: UPLOAD MATERIALS -->
+        <div class="screen" id="upload">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('teacherDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Upload Materials</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔍</span>
+                </div>
+            </div>
+            <div class="upload-area">
+                <div class="upload-icon">⬆️</div>
+                <div class="upload-text">Upload File</div>
+                <div class="upload-hint">PDF, DOC, PPT, MP4 (Max 200MB)</div>
+            </div>
+            <div class="lecture-tabs">
+                <button class="lecture-tab active">All</button>
+                <button class="lecture-tab">Documents</button>
+                <button class="lecture-tab">Videos</button>
+                <button class="lecture-tab">Images</button>
+            </div>
+            <div class="file-list">
+                <div class="file-item">
+                    <div class="file-icon pdf">📕</div>
+                    <div class="file-info">
+                        <div class="file-name">Algebra Basics.pdf</div>
+                        <div class="file-size">2.4 MB</div>
+                    </div>
+                    <div class="lecture-item-more">⋮</div>
+                </div>
+                <div class="file-item">
+                    <div class="file-icon video">🎬</div>
+                    <div class="file-info">
+                        <div class="file-name">Physics Intro.mp4</div>
+                        <div class="file-size">45.6 MB</div>
+                    </div>
+                    <div class="lecture-item-more">⋮</div>
+                </div>
+                <div class="file-item">
+                    <div class="file-icon doc">📝</div>
+                    <div class="file-info">
+                        <div class="file-name">Grammar Notes.docx</div>
+                        <div class="file-size">1.2 MB</div>
+                    </div>
+                    <div class="lecture-item-more">⋮</div>
+                </div>
+                <div class="file-item">
+                    <div class="file-icon sheet">📊</div>
+                    <div class="file-info">
+                        <div class="file-name">Equation Sheet.pdf</div>
+                        <div class="file-size">1.8 MB</div>
+                    </div>
+                    <div class="lecture-item-more">⋮</div>
+                </div>
+                <div class="file-item">
+                    <div class="file-icon ppt">📊</div>
+                    <div class="file-info">
+                        <div class="file-name">Energy Presentation.pptx</div>
+                        <div class="file-size">5.7 MB</div>
+                    </div>
+                    <div class="lecture-item-more">⋮</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 14: ASSIGNMENTS -->
+        <div class="screen" id="assignments">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('teacherDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Assignments</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔍</span>
+                </div>
+            </div>
+            <div class="assignment-tabs">
+                <button class="assignment-tab active">All</button>
+                <button class="assignment-tab">Upcoming</button>
+                <button class="assignment-tab">Completed</button>
+            </div>
+            <div class="assignment-card">
+                <div class="assignment-header">
+                    <div class="assignment-title">Homework 1</div>
+                    <div class="assignment-more">⋮</div>
+                </div>
+                <div class="assignment-meta">Algebra Basics • Due: May 10, 2024</div>
+                <span class="assignment-status status-submitted">✓ Submitted: 20/30</span>
+            </div>
+            <div class="assignment-card">
+                <div class="assignment-header">
+                    <div class="assignment-title">Quiz 2</div>
+                    <div class="assignment-more">⋮</div>
+                </div>
+                <div class="assignment-meta">Motion and Forces • Due: May 15, 2024</div>
+                <span class="assignment-status status-submitted">✓ Submitted: 18/30</span>
+            </div>
+            <div class="assignment-card">
+                <div class="assignment-header">
+                    <div class="assignment-title">Homework 2</div>
+                    <div class="assignment-more">⋮</div>
+                </div>
+                <div class="assignment-meta">Quadratic Equations • Due: May 20, 2024</div>
+                <span class="assignment-status status-pending">⏳ Submitted: 6/30</span>
+            </div>
+            <div class="assignment-card">
+                <div class="assignment-header">
+                    <div class="assignment-title">Project 1</div>
+                    <div class="assignment-more">⋮</div>
+                </div>
+                <div class="assignment-meta">Science Project • Due: May 30, 2024</div>
+                <span class="assignment-status status-pending">⏳ Submitted: 5/30</span>
+            </div>
+            <button class="btn-create">➕ Create Assignment</button>
+        </div>
+
+        <!-- SCREEN 15: GRADE STUDENTS -->
+        <div class="screen" id="grades">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('teacherDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Grade Students</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>🔍</span>
+                </div>
+            </div>
+            <div class="grade-tabs">
+                <button class="grade-tab active">To Grade</button>
+                <button class="grade-tab">Graded</button>
+            </div>
+            <div class="student-grade-item">
+                <div class="student-grade-avatar">A</div>
+                <div class="student-grade-info">
+                    <div class="student-grade-name">Algern</div>
+                    <div class="student-grade-sub">Homework 1 • Submitted: May 8, 2024</div>
+                </div>
+                <div class="student-grade-score">90/100</div>
+                <div class="student-grade-arrow">›</div>
+            </div>
+            <div class="student-grade-item">
+                <div class="student-grade-avatar">A</div>
+                <div class="student-grade-info">
+                    <div class="student-grade-name">Ali</div>
+                    <div class="student-grade-sub">Homework 1 • Submitted: May 8, 2024</div>
+                </div>
+                <div class="student-grade-score">85/100</div>
+                <div class="student-grade-arrow">›</div>
+            </div>
+            <div class="student-grade-item">
+                <div class="student-grade-avatar">D</div>
+                <div class="student-grade-info">
+                    <div class="student-grade-name">Dana</div>
+                    <div class="student-grade-sub">Homework 1 • Submitted: May 8, 2024</div>
+                </div>
+                <div class="student-grade-score">55/100</div>
+                <div class="student-grade-arrow">›</div>
+            </div>
+            <div class="student-grade-item">
+                <div class="student-grade-avatar">B</div>
+                <div class="student-grade-info">
+                    <div class="student-grade-name">Bakyt</div>
+                    <div class="student-grade-sub">Homework 1 • Submitted: May 7, 2024</div>
+                </div>
+                <div class="student-grade-score">80/100</div>
+                <div class="student-grade-arrow">›</div>
+            </div>
+            <div class="student-grade-item">
+                <div class="student-grade-avatar">E</div>
+                <div class="student-grade-info">
+                    <div class="student-grade-name">Erkin</div>
+                    <div class="student-grade-sub">Homework 1 • Submitted: May 7, 2024</div>
+                </div>
+                <div class="student-grade-score">70/100</div>
+                <div class="student-grade-arrow">›</div>
+            </div>
+        </div>
+
+        <!-- SCREEN 16: VIEW PROGRESS -->
+        <div class="screen" id="progress">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('teacherDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>View Progress</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>📅</span>
+                </div>
+            </div>
+            <div class="progress-filter">
+                <select>
+                    <option>All Students</option>
+                    <option>Group A</option>
+                    <option>Group B</option>
+                </select>
+            </div>
+            <div class="progress-chart-box">
+                <div class="progress-chart-header">
+                    <div class="progress-chart-title">Class Average</div>
+                    <div class="progress-chart-badge">+5% vs last month</div>
+                </div>
+                <div class="line-chart">
+                    <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+                        <polyline fill="none" stroke="#3b82f6" stroke-width="2" 
+                            points="0,80 50,60 100,70 150,40 200,50 250,30 300,20"/>
+                        <polyline fill="rgba(59,130,246,0.1)" stroke="none"
+                            points="0,80 50,60 100,70 150,40 200,50 250,30 300,20 300,100 0,100"/>
+                    </svg>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:#9ca3af;">
+                    <span>Mar 1</span>
+                    <span>Apr 1</span>
+                    <span>Apr 8</span>
+                    <span>Apr 15</span>
+                    <span>Apr 22</span>
+                    <span>Apr 29</span>
+                </div>
+                <div style="text-align:center;margin-top:10px;font-size:24px;font-weight:800;color:#1a1a2e;">85%</div>
+            </div>
+            <div class="top-students">
+                <div class="top-students-title">Top Students</div>
+                <div class="top-student-item">
+                    <div class="top-student-rank">1</div>
+                    <div class="top-student-name">Dana</div>
+                    <div class="top-student-score">95%</div>
+                </div>
+                <div class="top-student-item">
+                    <div class="top-student-rank">2</div>
+                    <div class="top-student-name">Algern</div>
+                    <div class="top-student-score">90%</div>
+                </div>
+                <div class="top-student-item">
+                    <div class="top-student-rank">3</div>
+                    <div class="top-student-name">Ali</div>
+                    <div class="top-student-score">85%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 17: COMMUNICATION -->
+        <div class="screen" id="communication">
+            <div class="dash-header">
+                <div class="menu-btn" onclick="showScreen('teacherDash')">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dash-title">
+                    <h2>Communication</h2>
+                </div>
+                <div class="notif-btn">
+                    <span>✏️</span>
+                </div>
+            </div>
+            <div class="assignment-tabs">
+                <button class="assignment-tab active">All</button>
+                <button class="assignment-tab">Announcements</button>
+                <button class="assignment-tab">Messages</button>
+            </div>
+            <div class="comm-input-area">
+                <div class="comm-input-box">
+                    <textarea class="comm-textarea" rows="2" placeholder="Write a message or announcement..."></textarea>
+                    <button class="comm-send-btn">Send</button>
+                </div>
+            </div>
+            <div class="messages-list">
+                <div class="message-item">
+                    <div class="message-icon" style="background:#fef3c7;">📢</div>
+                    <div class="message-info">
+                        <h4>Reminder: Quiz 2</h4>
+                        <p>Dear students, don't forget that...</p>
+                        <div class="message-date">May 9</div>
+                    </div>
+                </div>
+                <div class="message-item">
+                    <div class="message-icon" style="background:#dbeafe;">📚</div>
+                    <div class="message-info">
+                        <h4>New Lecture Added</h4>
+                        <p>Physics Lesson 3 is now available...</p>
+                        <div class="message-date">May 7</div>
+                    </div>
+                </div>
+                <div class="message-item">
+                    <div class="message-icon" style="background:#f3e8ff;">📋</div>
+                    <div class="message-info">
+                        <h4>Project Guidelines</h4>
+                        <p>Please check the attached file...</p>
+                        <div class="message-date">May 5</div>
+                    </div>
+                </div>
+                <div class="message-item">
+                    <div class="message-icon" style="background:#fee2e2;">📅</div>
+                    <div class="message-info">
+                        <h4>Holiday Notice</h4>
+                        <p>No classes on May 20.</p>
+                        <div class="message-date">May 3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 18: ATTENDANCE -->
+        <div class="screen" id="attendance">
+            <div class="login-header">
+                <div class="back-btn" onclick="showScreen('teacherDash')">←</div>
+                <div class="login-title">Attendance</div>
+                <div class="notif-btn">
+                    <span>📅</span>
+                </div>
+            </div>
+            <div class="attendance-header-bar">
+                <div class="attendance-date-nav">
+                    <span style="font-size:20px;cursor:pointer;">‹</span>
+                    <div class="attendance-date">May 9, 2024</div>
+                    <span style="font-size:20px;cursor:pointer;">›</span>
+                </div>
+            </div>
+            <div class="attendance-summary">
+                <div class="attendance-stat present">
+                    <div class="attendance-stat-label">Present</div>
+                    <div class="attendance-stat-value">24</div>
+                </div>
+                <div class="attendance-stat absent">
+                    <div class="attendance-stat-label">Absent</div>
+                    <div class="attendance-stat-value">6</div>
+                </div>
+                <div class="attendance-stat total">
+                    <div class="attendance-stat-label">Total</div>
+                    <div class="attendance-stat-value">30</div>
+                </div>
+            </div>
+            <div class="search-bar" style="padding:0 20px;margin-bottom:15px;">
+                <input type="text" class="search-input" placeholder="Search student...">
+                <span style="font-size:20px;">🔍</span>
+            </div>
+            <div class="attendance-list">
+                <div class="attendance-item">
+                    <div class="attendance-avatar">A</div>
+                    <div class="attendance-name">Algern</div>
+                    <div class="attendance-check present">✓</div>
+                </div>
+                <div class="attendance-item">
+                    <div class="attendance-avatar">A</div>
+                    <div class="attendance-name">Ali</div>
+                    <div class="attendance-check present">✓</div>
+                </div>
+                <div class="attendance-item">
+                    <div class="attendance-avatar">D</div>
+                    <div class="attendance-name">Dana</div>
+                    <div class="attendance-check absent">✕</div>
+                </div>
+                <div class="attendance-item">
+                    <div class="attendance-avatar">B</div>
+                    <div class="attendance-name">Bakyt</div>
+                    <div class="attendance-check present">✓</div>
+                </div>
+                <div class="attendance-item">
+                    <div class="attendance-avatar">E</div>
+                    <div class="attendance-name">Erkin</div>
+                    <div class="attendance-check present">✓</div>
+                </div>
+                <div class="attendance-item">
+                    <div class="attendance-avatar">F</div>
+                    <div class="attendance-name">Farida</div>
+                    <div class="attendance-check absent">✕</div>
+                </div>
+            </div>
+            <button class="btn-save-attendance">💾 Save Attendance</button>
+        </div>
+
+        <!-- SCREEN 19: SYNC DATA -->
+        <div class="screen" id="sync">
+            <div class="login-header">
+                <div class="back-btn" onclick="showScreen('teacherDash')">←</div>
+                <div class="login-title">Sync Data (Local Network)</div>
+                <div class="notif-btn">
+                    <span>ℹ️</span>
+                </div>
+            </div>
+            <div class="sync-status-card">
+                <div class="sync-status-header">
+                    <div class="sync-wifi-icon">📶</div>
+                    <div class="sync-status-text">
+                        <h3>Connected</h3>
+                        <p>Local Network Status</p>
+                        <p style="font-size:12px;color:#9ca3af;margin-top:4px;">IP Address: 192.168.1.10</p>
+                    </div>
+                </div>
+            </div>
+            <div class="section-label">Sync Status</div>
+            <div style="padding:0 20px;">
+                <div class="sync-item">
+                    <div class="sync-item-info">
+                        <h4>Lectures</h4>
+                        <p>Last sync: May 9, 2024 10:30 AM</p>
+                    </div>
+                    <div class="sync-item-status ok">✓</div>
+                </div>
+                <div class="sync-item">
+                    <div class="sync-item-info">
+                        <h4>Materials</h4>
+                        <p>Last sync: May 9, 2024 10:30 AM</p>
+                    </div>
+                    <div class="sync-item-status ok">✓</div>
+                </div>
+                <div class="sync-item">
+                    <div class="sync-item-info">
+                        <h4>Assignments</h4>
+                        <p>Last sync: May 9, 2024 10:30 AM</p>
+                    </div>
+                    <div class="sync-item-status ok">✓</div>
+                </div>
+                <div class="sync-item">
+                    <div class="sync-item-info">
+                        <h4>Grades</h4>
+                        <p>Last sync: May 9, 2024 10:30 AM</p>
+                    </div>
+                    <div class="sync-item-status ok">✓</div>
+                </div>
+            </div>
+            <div class="sync-actions" style="margin-top:20px;">
+                <button class="sync-btn primary">🔄 Sync Now</button>
+                <button class="sync-btn secondary">📋 Sync History</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV (shown on some screens) -->
+        <div class="bottom-nav" id="bottomNav">
+            <div class="nav-item active" onclick="showScreen('teacherDash')">
+                <span>🏠</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('manageLectures')">
+                <span>📚</span>
+                <span>Lectures</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('grades')">
+                <span>👨‍🎓</span>
+                <span>Students</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('communication')">
+                <span>💬</span>
+                <span>Messages</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('sync')">
+                <span>⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+
+            // Update pills
+            document.querySelectorAll('.screen-pill').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show/hide bottom nav for teacher screens
+            const teacherScreens = ['teacherDash', 'manageLectures', 'upload', 'assignments', 'grades', 'progress', 'communication', 'attendance', 'sync'];
+            const bottomNav = document.getElementById('bottomNav');
+            if (teacherScreens.includes(screenId)) {
+                bottomNav.style.display = 'flex';
+            } else {
+                bottomNav.style.display = 'none';
+            }
+        }
+
+        function selectRole(element) {
+            document.querySelectorAll('.role-card-select').forEach(r => r.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function selectOption(element) {
+            document.querySelectorAll('.option-item').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+    </script>
+</body>
+</html>
